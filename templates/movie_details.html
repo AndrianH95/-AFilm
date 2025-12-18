@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<!-- FONTS & STYLES -->
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style> body { background-color: #050505; padding-top: 0 !important; } .navbar-premium { background: transparent; box-shadow: none; }</style>
+
+<!-- 1. HERO -->
+<div class="position-relative w-100" style="min-height: 85vh;">
+    <div class="fixed-top w-100 h-100" style="background: url('{{ movie.image }}') center/cover; opacity: 0.3; filter: blur(5px); z-index: -1;"></div>
+    <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(0deg, #050505 5%, rgba(0,0,0,0.9) 100%);"></div>
+
+    <div class="container-fluid px-5 position-relative" style="z-index: 10; padding-top: 120px;">
+        <div class="row align-items-center">
+            <div class="col-lg-3 col-md-4 text-center">
+                <div class="poster-3d rounded-4 overflow-hidden shadow-2xl border border-secondary border-opacity-25" data-tilt>
+                    <img src="{{ movie.image }}" class="w-100 d-block">
+                </div>
+            </div>
+            <div class="col-lg-9 col-md-8 ps-md-5 text-white">
+                <h1 class="movie-title mb-2 text-uppercase fw-black">{{ movie.title }}</h1>
+                <div class="d-flex align-items-center gap-4 mb-4 text-white-50 font-monospace fs-5">
+                    <span class="text-success fw-bold">97% Match</span>
+                    <span>{{ movie.year }}</span>
+                    <span class="badge border border-light bg-transparent px-3">{{ movie.genre }}</span>
+                </div>
+                
+                <p class="lead text-gray-300 mb-5" style="max-width: 800px; line-height: 1.6;">{{ movie.description }}</p>
+
+                <!-- BUTTONS -->
+                <div class="d-flex align-items-center gap-4">
+                    <button onclick="document.getElementById('trailer').scrollIntoView({behavior:'smooth'})" class="btn-play-red shadow-lg hover-scale">
+                        <i class="fas fa-play"></i> ДИВИТИСЯ
+                    </button>
+
+                    <!-- ADD TO LIST -->
+                    {% set in_list = current_user.is_authenticated and movie in current_user.watchlist %}
+                    <a href="/watchlist/{{ movie.id }}" class="btn-icon-glass {% if in_list %}btn-active-list{% endif %}">
+                        <i class="fas {% if in_list %}fa-check{% else %}fa-plus{% endif %}"></i>
+                    </a>
+                    
+                    <!-- LIKE -->
+                    {% set is_liked = current_user.is_authenticated and movie in current_user.liked_movies %}
+                    <a href="/like/{{ movie.id }}" class="btn-icon-glass {% if is_liked %}btn-active-like{% endif %}">
+                         <i class="{% if is_liked %}fas{% else %}far{% endif %} fa-heart"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- TRAILER -->
+<div id="trailer" class="container py-5">
+    {% if movie.trailer_id %}
+    <h3 class="text-white fw-bold mb-4 ps-3 border-start border-4 border-danger">Трейлер</h3>
+    <div class="ratio ratio-16x9 rounded-4 overflow-hidden border border-secondary border-opacity-25 shadow-2xl">
+        <iframe src="https://www.youtube.com/embed/{{ movie.trailer_id }}" allowfullscreen></iframe>
+    </div>
+    {% endif %}
+    
+    <!-- GALLERY -->
+    {% if movie.photos %}
+    <h3 class="text-white fw-bold mb-4 mt-5 ps-3 border-start border-4 border-danger">Кадри</h3>
+    <div class="row g-4">
+        {% for photo in movie.photos %}
+        <div class="col-md-4"><img src="{{ photo.image_url }}" class="w-100 rounded-3 shadow hover-scale"></div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .movie-title { font-family: 'Montserrat', sans-serif; font-size: 4.5rem; text-shadow: 0 0 40px rgba(255,255,255,0.2); }
+    .btn-play-red { background: linear-gradient(135deg, #E50914, #b20710); color: white; padding: 15px 45px; border-radius: 8px; border:none; font-weight: 800; font-size: 1.2rem; display: flex; align-items: center; gap: 10px; transition: 0.3s; }
+    .btn-play-red:hover { transform: translateY(-3px); box-shadow: 0 10px 40px rgba(229, 9, 20, 0.4); }
+    
+    .btn-icon-glass { width: 55px; height: 55px; border-radius: 50%; background: rgba(255,255,255,0.08); border: 2px solid rgba(255,255,255,0.3); color: white; display: flex; justify-content: center; align-items: center; font-size: 1.4rem; transition: 0.3s; cursor: pointer; text-decoration: none; }
+    .btn-icon-glass:hover { border-color: white; background: rgba(255,255,255,0.2); transform: scale(1.1); }
+    
+    .btn-active-list { border-color: #28a745 !important; color: #28a745 !important; background: rgba(40,167,69,0.15) !important; }
+    .btn-active-like { border-color: #dc3545 !important; color: #dc3545 !important; background: rgba(220,53,69,0.15) !important; }
+    
+    .hover-scale { transition: 0.3s; } .hover-scale:hover { transform: scale(1.03); }
+</style>
+{% endblock %}

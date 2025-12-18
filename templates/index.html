@@ -1,0 +1,215 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<!-- Скидаємо відступ для Hero Banner -->
+<style> body { padding-top: 0 !important; } </style>
+
+{% if featured_movie %}
+<!-- HERO BANNER (ТОЙ САМИЙ, КРУТИЙ) -->
+<div class="hero-wrapper position-relative w-100 d-flex align-items-center" style="height: 90vh; min-height: 650px; margin-top: -80px;">
+    
+    <div class="position-absolute top-0 end-0 w-100 h-100" 
+         style="background: url('{{ featured_movie.image }}') center/cover no-repeat; z-index: 0;"></div>
+
+    <div class="position-absolute top-0 start-0 w-100 h-100" 
+         style="background: linear-gradient(90deg, #050505 10%, rgba(5,5,5,0.9) 35%, rgba(5,5,5,0.4) 60%, transparent 100%), 
+                     linear-gradient(0deg, #050505 5%, transparent 40%); z-index: 1;"></div>
+
+    <div class="container-fluid px-5 position-relative" style="z-index: 2; padding-top: 60px;">
+        <div class="col-lg-6" data-aos="fade-right" data-aos-duration="1200">
+            <div class="mb-3 d-flex align-items-center gap-2">
+                <span class="badge bg-danger px-3 py-2 ls-2 text-uppercase">Featured</span>
+            </div>
+
+            <h1 class="display-1 fw-black text-white mb-3" style="font-family: 'Bebas Neue'; text-shadow: 0 5px 30px rgba(0,0,0,0.8);">
+                {{ featured_movie.title }}
+            </h1>
+            
+            <div class="d-flex align-items-center gap-4 mb-4 fs-5 fw-bold text-shadow">
+                <span style="color: #46d369;">99% Match</span>
+                <span class="text-white-50">{{ featured_movie.year }}</span>
+                <span class="badge border border-white bg-transparent backdrop-blur">{{ featured_movie.genre }}</span>
+            </div>
+
+            <p class="lead text-white mb-5 d-none d-md-block opacity-90" style="max-width: 600px;">
+                {{ featured_movie.description[:220] }}...
+            </p>
+
+            <div class="d-flex gap-3">
+                <a href="/movie/{{ featured_movie.id }}" class="btn-play-hero text-decoration-none">
+                    <i class="fas fa-play"></i> <span>ДИВИТИСЯ</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- СПИСОК ФІЛЬМІВ (З НОВИМИ ХОВЕРАМИ) -->
+<div class="container-fluid px-5 pb-5" style="position: relative; z-index: 10; margin-top: {% if featured_movie %}-60px{% else %}100px{% endif %};">
+    
+    <div class="d-flex align-items-end justify-content-between mb-4 border-bottom border-secondary border-opacity-25 pb-2">
+        <h4 class="text-white fw-bold m-0 ps-3 border-start border-4 border-danger ls-2 font-monospace">ТРЕНДИ</h4>
+        {% if featured_movie %}
+        <a href="/catalog" class="text-white-50 text-decoration-none small fw-bold hover-bright transition">ВСІ ФІЛЬМИ &rarr;</a>
+        {% endif %}
+    </div>
+
+    <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-5 row-cols-xl-6 g-4 mb-5">
+        {% for movie in movies.items %}
+        <div class="col" data-aos="fade-up" data-aos-delay="{{ loop.index * 30 }}">
+            <!-- CARD WRAPPER -->
+            <div class="movie-card position-relative rounded-3 overflow-hidden shadow-lg" data-tilt data-tilt-scale="1.05" style="aspect-ratio: 2/3;">
+                
+                <!-- 1. ПОСТЕР (БАЗОВИЙ) -->
+                <img src="{{ movie.image }}" class="w-100 h-100 object-fit-cover transition-img">
+                
+                <!-- 2. ГРАДІЄНТ ТІНІ (Завжди є трохи) -->
+                <div class="base-overlay"></div>
+
+                <!-- 3. ІНТЕРАКТИВНИЙ ХОВЕР (ВИЇЖДЖАЄ ЗНИЗУ) -->
+                <div class="hover-content p-3 d-flex flex-column justify-content-end h-100 w-100">
+                    
+                    <!-- ІНФОРМАЦІЯ -->
+                    <div class="info-block">
+                        <a href="/movie/{{ movie.id }}" class="text-decoration-none text-white">
+                            <h6 class="fw-bold mb-1 text-uppercase ls-1 title-text">{{ movie.title }}</h6>
+                        </a>
+                        
+                        <div class="d-flex align-items-center justify-content-between mt-1 text-white-50 small fw-bold font-monospace">
+                            <span class="text-white">{{ movie.year }}</span>
+                            <span class="text-warning"><i class="fas fa-star" style="font-size: 0.8rem;"></i> {{ movie.rating }}</span>
+                            <span class="badge border border-secondary text-secondary p-1" style="font-size: 0.6rem;">HD</span>
+                        </div>
+                    </div>
+
+                    <!-- КНОПКИ ДІЙ (З'ЯВЛЯЮТЬСЯ) -->
+                    <div class="actions-row d-flex gap-2 mt-3 pt-3 border-top border-white border-opacity-10">
+                        <!-- Play -->
+                        <a href="/movie/{{ movie.id }}" class="btn-mini btn-white" title="Дивитися">
+                            <i class="fas fa-play text-black"></i>
+                        </a>
+
+                        <!-- List Check logic -->
+                        {% if current_user.is_authenticated %}
+                            {% set in_list = movie in current_user.watchlist %}
+                            <a href="/watchlist/{{ movie.id }}" class="btn-mini btn-blur {% if in_list %}active-check{% endif %}" title="Список">
+                                <i class="fas {% if in_list %}fa-check{% else %}fa-plus{% endif %}"></i>
+                            </a>
+
+                            {% set is_liked = movie in current_user.liked_movies %}
+                            <a href="/like/{{ movie.id }}" class="btn-mini btn-blur {% if is_liked %}active-like{% endif %}" title="Лайк">
+                                <i class="{% if is_liked %}fas{% else %}far{% endif %} fa-heart"></i>
+                            </a>
+                        {% else %}
+                            <a href="/login" class="btn-mini btn-blur"><i class="fas fa-plus"></i></a>
+                            <a href="/login" class="btn-mini btn-blur"><i class="far fa-heart"></i></a>
+                        {% endif %}
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- ПАГІНАЦІЯ (Попередня) -->
+    {% if movies.pages > 1 %}
+    <div class="d-flex justify-content-center pb-5 pt-3">
+        <nav>
+            <ul class="pagination pagination-dark d-flex gap-2 p-0 m-0" style="list-style: none;">
+                {% if movies.has_prev %}
+                <li><a class="page-link-custom glass" href="{{ url_for(request.endpoint, page=movies.prev_num, **request.view_args) }}">&laquo;</a></li>
+                {% endif %}
+                
+                {% for page_num in movies.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                    {% if page_num %}
+                        {% if movies.page == page_num %}
+                            <li><span class="page-link-custom active">{{ page_num }}</span></li>
+                        {% else %}
+                            <li><a class="page-link-custom glass" href="{{ url_for(request.endpoint, page=page_num, **request.view_args) }}">{{ page_num }}</a></li>
+                        {% endif %}
+                    {% else %}
+                        <li><span class="text-secondary p-2">...</span></li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if movies.has_next %}
+                <li><a class="page-link-custom glass" href="{{ url_for(request.endpoint, page=movies.next_num, **request.view_args) }}">&raquo;</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+
+</div>
+
+<style>
+    /* ГЕРОЙ БАТТН */
+    .btn-play-hero {
+        background: linear-gradient(135deg, #ffffff 0%, #e0e0e0 100%);
+        color: black; border: none; padding: 15px 45px;
+        font-family: 'Montserrat'; font-weight: 800; font-size: 1.1rem;
+        letter-spacing: 1px; display: flex; align-items: center; gap: 12px;
+        box-shadow: 0 0 30px rgba(255,255,255,0.2); transition: 0.3s; border-radius: 6px;
+    }
+    .btn-play-hero:hover { transform: scale(1.02); background: white; box-shadow: 0 0 50px rgba(255,255,255,0.4); }
+
+    /* --- PREMIUM CARD CSS --- */
+    .movie-card {
+        border: 1px solid rgba(255,255,255,0.1); 
+        background: #111; 
+        transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    
+    .base-overlay {
+        position: absolute; bottom: 0; left: 0; width: 100%; height: 60%;
+        background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+        z-index: 1; pointer-events: none;
+    }
+
+    /* Інтерактивний оверлей */
+    .hover-content {
+        position: absolute; top: 0; left: 0; z-index: 5;
+        background: linear-gradient(to top, #141414 40%, rgba(20,20,20,0.6) 80%, transparent 100%);
+        opacity: 0; 
+        transform: translateY(20px); /* Початковий зсув вниз */
+        transition: all 0.3s ease-out;
+    }
+
+    .movie-card:hover { 
+        transform: scale(1.15) translateY(-10px); 
+        box-shadow: 0 20px 50px rgba(0,0,0,0.9);
+        z-index: 100;
+        border-color: #E50914; /* Червона рамка при наведенні */
+    }
+
+    /* При наведенні */
+    .movie-card:hover .hover-content { opacity: 1; transform: translateY(0); }
+    .movie-card:hover .base-overlay { opacity: 0; } /* Ховаємо стару тінь */
+    .movie-card:hover .transition-img { filter: brightness(0.6); }
+
+    /* Міні-кнопки */
+    .btn-mini {
+        width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+        font-size: 0.8rem; text-decoration: none; transition: 0.2s;
+    }
+    .btn-white { background: white; }
+    .btn-blur { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.3); color: white; }
+    .btn-blur:hover { background: white; color: black; border-color: white; transform: scale(1.1); }
+    
+    /* Active States */
+    .active-check { background: rgba(40,167,69,0.9) !important; border-color: #28a745 !important; }
+    .active-like { background: rgba(220,53,69,0.9) !important; border-color: #dc3545 !important; }
+
+    /* TEXT */
+    .title-text { text-shadow: 0 2px 4px rgba(0,0,0,1); }
+    .ls-2 { letter-spacing: 2px; }
+
+    /* Pagination */
+    .page-link-custom { width: 45px; height: 45px; display: flex; align-items: center; justify-content: center; border-radius: 8px; text-decoration: none; transition: 0.3s; font-weight: 700; color: #aaa; }
+    .glass { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); } .glass:hover { background: rgba(255,255,255,0.15); color: white; }
+    .active { background: #E50914; color: white; border: 1px solid #E50914; box-shadow: 0 0 15px rgba(229,9,20,0.5); }
+</style>
+{% endblock %}
